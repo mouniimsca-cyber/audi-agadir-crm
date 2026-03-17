@@ -1,0 +1,454 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary)}
+.app{display:grid;grid-template-columns:200px 1fr;min-height:600px}
+.sidebar{background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:1rem}
+.sidebar h2{font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em}
+.nav-item{padding:8px 12px;border-radius:var(--border-radius-md);cursor:pointer;font-size:14px;color:var(--color-text-primary);margin-bottom:4px}
+.nav-item:hover{background:var(--color-background-secondary)}
+.nav-item.active{background:var(--color-background-info);color:var(--color-text-info);font-weight:500}
+.main{padding:1.5rem;overflow:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.topbar h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.btn{padding:8px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:13px;color:var(--color-text-primary)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:var(--color-background-info);border-color:var(--color-border-info);color:var(--color-text-info);font-weight:500}
+.btn-primary:hover{opacity:0.9}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--color-background-secondary);padding:1rem;border-radius:var(--border-radius-md)}
+.stat-card .label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-card .value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:1.5rem;overflow-x:auto}
+.stage-col{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px;min-width:130px}
+.stage-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;display:flex;justify-content:space-between}
+.deal-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px;margin-bottom:6px;cursor:pointer}
+.deal-card:hover{border-color:var(--color-border-secondary)}
+.deal-name{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.deal-car{font-size:12px;color:var(--color-text-secondary)}
+.deal-source{display:inline-block;font-size:10px;padding:2px 6px;border-radius:var(--border-radius-md);margin-top:4px;font-weight:500}
+.source-showroom{background:#EAF3DE;color:#3B6D11}
+.source-meta{background:#E6F1FB;color:#185FA5}
+.source-indication{background:#FAEEDA;color:#854F0B}
+.source-social{background:#EEEDFE;color:#534AB7}
+.source-lead{background:#FAECE7;color:#993C1D}
+.contacts-table{width:100%;border-collapse:collapse;font-size:13px}
+.contacts-table th{text-align:left;padding:8px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;border-bottom:0.5px solid var(--color-border-tertiary)}
+.contacts-table td{padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+.contacts-table tr:hover td{background:var(--color-background-secondary)}
+.wa-btn{padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;font-size:11px;color:#25D366;font-weight:500}
+.wa-btn:hover{background:#EAF3DE}
+.search-bar{display:flex;gap:8px;margin-bottom:1rem;align-items:center}
+.search-bar input{flex:1;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.search-bar select{padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;width:500px;max-height:80vh;overflow-y:auto;border:0.5px solid var(--color-border-tertiary)}
+.modal h2{font-size:16px;font-weight:500;margin-bottom:1rem;color:var(--color-text-primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{margin-bottom:12px}
+.form-group label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-group textarea{height:80px;resize:vertical}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--color-border-tertiary)}
+.contact-detail{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem}
+.detail-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--color-background-info);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;color:var(--color-text-info)}
+.detail-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem}
+.field-item .field-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.field-item .field-value{font-size:14px;color:var(--color-text-primary);font-weight:500}
+.wa-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.wa-action-btn{padding:8px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;font-size:13px;color:var(--color-text-primary);font-weight:500}
+.wa-action-btn:hover{background:#EAF3DE;border-color:#25D366;color:#25D366}
+.notes-section{margin-top:1rem}
+.notes-section h3{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px}
+.note-item{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;margin-bottom:6px;font-size:13px;color:var(--color-text-primary)}
+.note-date{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.add-note{display:flex;gap:8px;margin-top:8px}
+.add-note input{flex:1;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.badge-hot{background:#FCEBEB;color:#A32D2D;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.tab-bar{display:flex;gap:4px;margin-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--color-text-info);border-bottom-color:var(--color-border-info);font-weight:500}
+</style>
+
+<div class="app">
+<div class="sidebar">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:1.5rem">
+    <div style="width:32px;height:32px;background:var(--color-background-info);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--color-text-info)">AA</div>
+    <span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Audi Agadir</span>
+  </div>
+  <h2>Menu</h2>
+  <div class="nav-item active" onclick="showView('pipeline')">Pipeline</div>
+  <div class="nav-item" onclick="showView('contacts')">Contacts</div>
+  <div class="nav-item" onclick="showView('add')">+ Add Contact</div>
+  <div style="margin-top:1.5rem">
+    <h2>Filters</h2>
+    <div style="margin-top:8px">
+      <label style="font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px">Source</label>
+      <select id="filterSource" style="width:100%;padding:6px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary)" onchange="renderContacts()">
+        <option value="">All</option>
+        <option>Showroom</option>
+        <option>Meta Lead</option>
+        <option>Indication</option>
+        <option>Prospection</option>
+        <option>Social Media</option>
+        <option>Lead CAC</option>
+      </select>
+    </div>
+    <div style="margin-top:8px">
+      <label style="font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px">Date</label>
+      <input type="date" id="filterDate" style="width:100%;padding:6px 8px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:12px;background:var(--color-background-primary);color:var(--color-text-primary)" onchange="renderContacts()">
+    </div>
+  </div>
+</div>
+
+<div class="main" id="mainContent">
+</div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+<div class="modal">
+  <h2 id="modalTitle">Add new contact</h2>
+  <div class="form-row">
+    <div class="form-group">
+      <label>First Name</label>
+      <input type="text" id="fFirstName" placeholder="First name">
+    </div>
+    <div class="form-group">
+      <label>Last Name</label>
+      <input type="text" id="fLastName" placeholder="Last name">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="text" id="fPhone" placeholder="06XXXXXXXX">
+    </div>
+    <div class="form-group">
+      <label>Car model</label>
+      <input type="text" id="fCar" placeholder="Q5, Tiguan...">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Source</label>
+      <select id="fSource">
+        <option>Showroom</option>
+        <option>Meta Lead</option>
+        <option>Indication</option>
+        <option>Prospection</option>
+        <option>Social Media</option>
+        <option>Lead CAC</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Stage</label>
+      <select id="fStage">
+        <option>New Lead</option>
+        <option>Contacted</option>
+        <option>Showroom Visit Scheduled</option>
+        <option>Test Drive</option>
+        <option>Offer Sent</option>
+        <option>Hot Case</option>
+        <option>Closed Won</option>
+        <option>Closed Lost</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Ville</label>
+      <input type="text" id="fVille" placeholder="Agadir...">
+    </div>
+    <div class="form-group">
+      <label>Profession</label>
+      <input type="text" id="fProfession" placeholder="Profession">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Language preference</label>
+    <select id="fLang">
+      <option value="ar">Arabic</option>
+      <option value="fr">French</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Notes</label>
+    <textarea id="fNotes" placeholder="Notes..."></textarea>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveContact()">Save contact</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+<div class="modal" style="width:560px">
+  <div id="detailContent"></div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeDetail()">Close</button>
+    <button class="btn btn-primary" onclick="editContact()">Edit</button>
+  </div>
+</div>
+</div>
+
+<script>
+let contacts = [
+  {id:1,firstName:'Noura',lastName:'Yousoufi',phone:'0671686597',car:'VW Tiguan Elegance',source:'Indication',stage:'Contacted',ville:'Agadir',profession:'Prof ENCG',lang:'ar',notes:[{date:'2023-09-26',text:'under 50k tax de Luxe / Prix 477 000'}],date:'2023-09-26',hot:false},
+  {id:2,firstName:'Khalid',lastName:'Chafik',phone:'0661216055',car:'VW Tiguan Life',source:'Prospection',stage:'Closed Won',ville:'Agadir',profession:'3amala',lang:'fr',notes:[{date:'2023-09-16',text:'Livré - Skoda KAROQ 315000'}],date:'2023-09-16',hot:false},
+  {id:3,firstName:'Ouafa',lastName:'EL MASSLOUT',phone:'0700529351',car:'VW T-Roc Design',source:'Showroom',stage:'Hot Case',ville:'Dcheira',profession:'Prof',lang:'fr',notes:[{date:'2023-09-19',text:'Avance 160k dh - still calculating'}],date:'2023-09-19',hot:true},
+  {id:4,firstName:'Mohamed',lastName:'Demrani',phone:'618200105',car:'Skoda Octavia',source:'Showroom',stage:'New Lead',ville:'Agadir',profession:'',lang:'ar',notes:[],date:'2026-02-17',hot:false},
+  {id:5,firstName:'Hechlaf',lastName:'Mohamed',phone:'652973289',car:'Q5 S-line',source:'Showroom',stage:'Showroom Visit Scheduled',ville:'Agadir',profession:'',lang:'ar',notes:[],date:'2026-02-17',hot:false},
+  {id:6,firstName:'Hassan',lastName:'Berdahom',phone:'0661168260',car:'T-Roc Sport',source:'Indication',stage:'Test Drive',ville:'Agadir',profession:'',lang:'ar',notes:[{date:'2023-09-21',text:'rendez vous lundi 25'}],date:'2023-09-21',hot:true},
+];
+let nextId=7;
+let currentView='pipeline';
+let editingId=null;
+
+const stages=['New Lead','Contacted','Showroom Visit Scheduled','Test Drive','Offer Sent','Hot Case','Closed Won','Closed Lost'];
+const stageColors={
+  'New Lead':'#E6F1FB','Contacted':'#FAEEDA','Showroom Visit Scheduled':'#EEEDFE',
+  'Test Drive':'#EAF3DE','Offer Sent':'#FAECE7','Hot Case':'#FCEBEB',
+  'Closed Won':'#EAF3DE','Closed Lost':'#F1EFE8'
+};
+const sourceCls={
+  'Showroom':'source-showroom','Meta Lead':'source-meta','Indication':'source-indication',
+  'Social Media':'source-social','Lead CAC':'source-lead','Prospection':'source-indication'
+};
+
+function buildWaLink(contact,type){
+  const phone='212'+contact.phone.replace(/^0/,'').replace(/[\s-]/g,'');
+  const name=contact.firstName;
+  const car=contact.car||'';
+  let msg='';
+  if(type==='visit_ar') msg=`مرحبًا ${name}، شكرًا لزيارتك لمعرض Audi! نأمل أنك استمتعت باكتشاف ${car}. لأي استفسار، أنا رهن الإشارة. تحياتي، عبد المنعم أيت كاتب.`;
+  else if(type==='visit_fr') msg=`Bonjour ${name}, merci pour votre visite chez Audi ! Nous espérons que le ${car} vous a plu. Pour toute question, je reste à votre disposition. Cordialement, Abdelmouniim Aitkatib.`;
+  else if(type==='call_ar') msg=`مرحبًا ${name}، سعداء باهتمامك بـ ${car}. ندعوك لزيارتنا لاكتشاف السيارة عن قرب. لأي استفسار، لا تتردد في التواصل معي. تحياتي، عبد المنعم أيت كاتب.`;
+  else if(type==='call_fr') msg=`Bonjour ${name}, merci pour votre intérêt pour la ${car}. Passez au showroom pour la découvrir ! Pour toute info, je suis joignable. À bientôt, Abdelmouniim Aitkatib.`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+
+function showView(v){
+  currentView=v;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  event.target.classList.add('active');
+  if(v==='pipeline') renderPipeline();
+  else if(v==='contacts') renderContacts();
+  else if(v==='add') openAddModal();
+}
+
+function renderPipeline(){
+  const won=contacts.filter(c=>c.stage==='Closed Won').length;
+  const hot=contacts.filter(c=>c.hot||c.stage==='Hot Case').length;
+  const today=new Date().toISOString().split('T')[0];
+  const todayC=contacts.filter(c=>c.date===today).length;
+  document.getElementById('mainContent').innerHTML=`
+    <div class="topbar">
+      <h1>Pipeline</h1>
+      <button class="btn btn-primary" onclick="openAddModal()">+ Add contact</button>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="label">Total contacts</div><div class="value">${contacts.length}</div></div>
+      <div class="stat-card"><div class="label">Hot cases</div><div class="value" style="color:var(--color-text-danger)">${hot}</div></div>
+      <div class="stat-card"><div class="label">Closed won</div><div class="value" style="color:var(--color-text-success)">${won}</div></div>
+      <div class="stat-card"><div class="label">Today</div><div class="value">${todayC}</div></div>
+    </div>
+    <div class="pipeline" id="pipelineBoard"></div>
+  `;
+  const board=document.getElementById('pipelineBoard');
+  stages.forEach(stage=>{
+    const items=contacts.filter(c=>c.stage===stage);
+    const col=document.createElement('div');
+    col.className='stage-col';
+    col.innerHTML=`<div class="stage-title"><span>${stage}</span><span>${items.length}</span></div>`;
+    items.forEach(c=>{
+      const card=document.createElement('div');
+      card.className='deal-card';
+      card.innerHTML=`
+        <div class="deal-name">${c.firstName} ${c.lastName}${c.hot?' <span class="badge-hot">HOT</span>':''}</div>
+        <div class="deal-car">${c.car||'—'}</div>
+        <span class="deal-source ${sourceCls[c.source]||''}">${c.source}</span>
+      `;
+      card.onclick=()=>openDetail(c.id);
+      col.appendChild(card);
+    });
+    board.appendChild(col);
+  });
+}
+
+function renderContacts(){
+  const src=document.getElementById('filterSource')?.value||'';
+  const dt=document.getElementById('filterDate')?.value||'';
+  let filtered=contacts.filter(c=>{
+    if(src&&c.source!==src) return false;
+    if(dt&&c.date!==dt) return false;
+    const q=document.getElementById('searchQ')?.value?.toLowerCase()||'';
+    if(q&&!(c.firstName+' '+c.lastName).toLowerCase().includes(q)&&!c.phone.includes(q)) return false;
+    return true;
+  });
+  document.getElementById('mainContent').innerHTML=`
+    <div class="topbar">
+      <h1>Contacts (${filtered.length})</h1>
+      <button class="btn btn-primary" onclick="openAddModal()">+ Add contact</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchQ" placeholder="Search by name or phone..." oninput="renderContacts()" style="flex:1">
+    </div>
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden">
+      <table class="contacts-table">
+        <thead><tr>
+          <th>Name</th><th>Phone</th><th>Car</th><th>Source</th><th>Stage</th><th>Date</th><th>WhatsApp</th>
+        </tr></thead>
+        <tbody id="contactsBody"></tbody>
+      </table>
+    </div>
+  `;
+  const tbody=document.getElementById('contactsBody');
+  filtered.forEach(c=>{
+    const tr=document.createElement('tr');
+    tr.style.cursor='pointer';
+    tr.innerHTML=`
+      <td onclick="openDetail(${c.id})"><strong>${c.firstName} ${c.lastName}</strong>${c.hot?' <span class="badge-hot">HOT</span>':''}</td>
+      <td onclick="openDetail(${c.id})">${c.phone}</td>
+      <td onclick="openDetail(${c.id})">${c.car||'—'}</td>
+      <td onclick="openDetail(${c.id})"><span class="deal-source ${sourceCls[c.source]||''}">${c.source}</span></td>
+      <td onclick="openDetail(${c.id})">${c.stage}</td>
+      <td onclick="openDetail(${c.id})">${c.date||'—'}</td>
+      <td>
+        <button class="wa-btn" onclick="sendWA(${c.id},'${c.lang==='fr'?'visit_fr':'visit_ar'}')">Visit ${c.lang==='fr'?'FR':'AR'}</button>
+        <button class="wa-btn" onclick="sendWA(${c.id},'${c.lang==='fr'?'call_fr':'call_ar'}')" style="margin-left:4px">Call ${c.lang==='fr'?'FR':'AR'}</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sendWA(id,type){
+  const c=contacts.find(x=>x.id===id);
+  if(!c) return;
+  window.open(buildWaLink(c,type),'_blank');
+}
+
+function openDetail(id){
+  const c=contacts.find(x=>x.id===id);
+  if(!c) return;
+  const initials=(c.firstName[0]||'')+(c.lastName[0]||'');
+  document.getElementById('detailContent').innerHTML=`
+    <div class="detail-header">
+      <div class="avatar">${initials.toUpperCase()}</div>
+      <div>
+        <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">${c.firstName} ${c.lastName}${c.hot?' <span class="badge-hot">HOT</span>':''}</div>
+        <div style="font-size:13px;color:var(--color-text-secondary)">${c.stage}</div>
+      </div>
+    </div>
+    <div class="detail-fields">
+      <div class="field-item"><div class="field-label">Phone</div><div class="field-value">${c.phone}</div></div>
+      <div class="field-item"><div class="field-label">Car</div><div class="field-value">${c.car||'—'}</div></div>
+      <div class="field-item"><div class="field-label">Source</div><div class="field-value"><span class="deal-source ${sourceCls[c.source]||''}">${c.source}</span></div></div>
+      <div class="field-item"><div class="field-label">Ville</div><div class="field-value">${c.ville||'—'}</div></div>
+      <div class="field-item"><div class="field-label">Profession</div><div class="field-value">${c.profession||'—'}</div></div>
+      <div class="field-item"><div class="field-label">Date added</div><div class="field-value">${c.date||'—'}</div></div>
+    </div>
+    <div style="margin-bottom:1rem">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;font-weight:500">WHATSAPP</div>
+      <div class="wa-actions">
+        <button class="wa-action-btn" onclick="sendWA(${c.id},'visit_ar')">Visit (Arabic)</button>
+        <button class="wa-action-btn" onclick="sendWA(${c.id},'visit_fr')">Visit (French)</button>
+        <button class="wa-action-btn" onclick="sendWA(${c.id},'call_ar')">Call (Arabic)</button>
+        <button class="wa-action-btn" onclick="sendWA(${c.id},'call_fr')">Call (French)</button>
+      </div>
+    </div>
+    <div style="margin-bottom:1rem">
+      <label style="font-size:12px;color:var(--color-text-secondary);font-weight:500;display:block;margin-bottom:6px">MOVE TO STAGE</label>
+      <select onchange="changeStage(${c.id},this.value)" style="padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);width:100%">
+        ${stages.map(s=>`<option ${s===c.stage?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="notes-section">
+      <h3>Notes history</h3>
+      <div id="notesList">
+        ${c.notes.map(n=>`<div class="note-item"><div class="note-date">${n.date}</div>${n.text}</div>`).join('')}
+        ${c.notes.length===0?'<div style="font-size:13px;color:var(--color-text-secondary)">No notes yet</div>':''}
+      </div>
+      <div class="add-note">
+        <input type="text" id="newNote" placeholder="Add a note..." onkeydown="if(event.key==='Enter')addNote(${c.id})">
+        <button class="btn" onclick="addNote(${c.id})">Add</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function changeStage(id,stage){
+  const c=contacts.find(x=>x.id===id);
+  if(c) c.stage=stage;
+}
+
+function addNote(id){
+  const c=contacts.find(x=>x.id===id);
+  const inp=document.getElementById('newNote');
+  if(!c||!inp.value.trim()) return;
+  const today=new Date().toISOString().split('T')[0];
+  c.notes.push({date:today,text:inp.value.trim()});
+  inp.value='';
+  const list=document.getElementById('notesList');
+  list.innerHTML=c.notes.map(n=>`<div class="note-item"><div class="note-date">${n.date}</div>${n.text}</div>`).join('');
+}
+
+function closeDetail(){
+  document.getElementById('detailModal').classList.remove('show');
+  if(currentView==='pipeline') renderPipeline();
+  else renderContacts();
+}
+
+function editContact(){
+  const modal=document.getElementById('detailModal');
+  modal.classList.remove('show');
+  openAddModal();
+}
+
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modalTitle').textContent='Add new contact';
+  ['fFirstName','fLastName','fPhone','fCar','fVille','fProfession','fNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fSource').value='Showroom';
+  document.getElementById('fStage').value='New Lead';
+  document.getElementById('fLang').value='ar';
+  document.getElementById('addModal').classList.add('show');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+}
+
+function closeModal(){
+  document.getElementById('addModal').classList.remove('show');
+  if(currentView==='pipeline') renderPipeline();
+  else renderContacts();
+}
+
+function saveContact(){
+  const firstName=document.getElementById('fFirstName').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  if(!firstName||!phone){alert('Name and phone are required');return;}
+  const today=new Date().toISOString().split('T')[0];
+  const c={
+    id:nextId++,
+    firstName,
+    lastName:document.getElementById('fLastName').value.trim(),
+    phone,
+    car:document.getElementById('fCar').value.trim(),
+    source:document.getElementById('fSource').value,
+    stage:document.getElementById('fStage').value,
+    ville:document.getElementById('fVille').value.trim(),
+    profession:document.getElementById('fProfession').value.trim(),
+    lang:document.getElementById('fLang').value,
+    notes:document.getElementById('fNotes').value.trim()?[{date:today,text:document.getElementById('fNotes').value.trim()}]:[],
+    date:today,
+    hot:document.getElementById('fStage').value==='Hot Case'
+  };
+  contacts.push(c);
+  closeModal();
+}
+
+renderPipeline();
+</script>
